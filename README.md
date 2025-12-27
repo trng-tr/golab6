@@ -1,2 +1,3 @@
 # golab6
-Injection des dépendences en Go (Dependence Injection DI)
+- interface générique dans la pratique
+- Injection des dépendences en Go (Dependence Injection DI)
