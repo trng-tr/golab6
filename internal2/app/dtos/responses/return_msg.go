@@ -1,4 +1,8 @@
-package dtos
+package responses
+
+import (
+	"fmt"
+)
 
 type ReturnMsg struct {
 	Id      string
@@ -13,3 +17,12 @@ const (
 	SuccessMsg string = "Operation successful"
 	FailMsg    string = "Operation failed"
 )
+
+func (r ReturnMsg) String() string {
+	return fmt.Sprintf(`Message : {
+Id : %s,
+Status : %s,
+Msg : %s,
+CreatAt : %s
+}`, r.Id, r.Status, r.Msg, r.CreatAt)
+}

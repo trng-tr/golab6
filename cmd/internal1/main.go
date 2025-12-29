@@ -20,7 +20,6 @@ func main() {
 	co := services.NewCustomerRegistration(cs, as)
 
 	address := domain.Address{
-		Id:           "",
 		StreetNumber: "123",
 		Street:       "Avenue de Liège",
 		Zip:          "12345",
@@ -30,7 +29,6 @@ func main() {
 	}
 
 	customer := domain.Customer{
-		Id:        "1",
 		Firstname: "John",
 		Lastname:  "Doe",
 		Email:     "john.doe@domain.com",

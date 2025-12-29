@@ -1,7 +1,7 @@
 package services
 
 import (
-	"github.com/trng-tr/golab6/internal2/app/dtos"
+	"github.com/trng-tr/golab6/internal2/app/dtos/requests"
 	"github.com/trng-tr/golab6/internal2/domain"
 )
 
@@ -17,7 +17,7 @@ func NewCustomerOrchestrator(cs *CustomerService, as *AddressService) *CustomerO
 }
 
 // RegisterCustomer method of structure
-func (co *CustomerOrchestrator) RegisterCustomer(dto dtos.CreateCustomerDto) (*domain.Customer,
+func (co *CustomerOrchestrator) RegisterCustomer(dto requests.CreateCustomerDto) (*domain.Customer,
 	error) {
 	_, err := co.AddressService.GetAddressByID(dto.AddressId)
 	if err != nil {
@@ -31,7 +31,7 @@ func (co *CustomerOrchestrator) RegisterCustomer(dto dtos.CreateCustomerDto) (*d
 }
 
 // UpdateCustomer method of structure
-func (co *CustomerOrchestrator) UpdateCustomer(id string, dto dtos.PatchCustomerDTO) (*domain.Customer,
+func (co *CustomerOrchestrator) UpdateCustomer(id string, dto requests.PatchCustomerDTO) (*domain.Customer,
 	error) {
 	_, err := co.CustomerService.GetCustomerByID(id)
 	if err != nil {

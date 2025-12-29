@@ -27,17 +27,30 @@ type Product struct {
 	ProductName string
 	Description string
 	Price       Price
-	Stock       Stock
 	CreatedAt   string
 	UpdatedAt   string
 	IsActive    bool
 }
 
 type Price struct {
-	UnitPrice string
+	UnitPrice float64
 	Currency  string
 }
 type Stock struct {
-	Id       string
-	Quantity float64
+	Id        string
+	ProductId string
+	Quantity  float64
+	UpdatedAt string
+}
+
+type Order struct {
+	Id         string
+	CustomerId string
+	CreatedAt  string
+}
+type OrderLine struct {
+	Id        string
+	OderId    string
+	ProductId string
+	Quantity  float64
 }

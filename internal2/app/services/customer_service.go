@@ -2,9 +2,9 @@ package services
 
 import (
 	"errors"
-	"time"
 
-	"github.com/trng-tr/golab6/internal2/app/dtos"
+	"github.com/trng-tr/golab6/internal2/app/dtos/requests"
+	"github.com/trng-tr/golab6/internal2/app/dtos/responses"
 	"github.com/trng-tr/golab6/internal2/app/repositories/repo"
 	"github.com/trng-tr/golab6/internal2/domain"
 )
@@ -22,18 +22,18 @@ func NewCustomerService(r repo.Repository[domain.Customer]) *CustomerService {
 }
 
 // CreateCustomer method of structure
-func (cs *CustomerService) CreateCustomer(dto dtos.CreateCustomerDto) (
+func (cs *CustomerService) CreateCustomer(dto requests.CreateCustomerDto) (
 	*domain.Customer, error) {
-	if err := validateFields(dto.Firstname, dto.Lastname, dto.Email, dto.Phone,
+	if err := validateStringFields(dto.Firstname, dto.Lastname, dto.Email, dto.Phone,
 		dto.AddressId); err != nil {
 		return nil, err
 	}
 	if _, err := validateCustomerEmail(dto.Email); err != nil {
 		return nil, err
 	}
-	var cm = dtos.ToCustomer(dto) // return pointer
+	var cm = requests.ToCustomer(dto) // return pointer
 	cm.Id = generateUUID(dto.Lastname)
-	cm.CreatedAt = time.Now().Format("2006-01-02 15:04:05")
+	cm.CreatedAt = getDateTime()
 	sc, err := cs.repo.Save(cm)
 	if err != nil {
 		return nil, err
@@ -42,7 +42,7 @@ func (cs *CustomerService) CreateCustomer(dto dtos.CreateCustomerDto) (
 }
 
 // UpdateCustomer method of structure
-func (cs *CustomerService) UpdateCustomer(id string, dto dtos.PatchCustomerDTO) (
+func (cs *CustomerService) UpdateCustomer(id string, dto requests.PatchCustomerDTO) (
 	*domain.Customer, error) {
 	m, err := cs.repo.FindByID(id)
 	if err != nil {
@@ -53,12 +53,12 @@ func (cs *CustomerService) UpdateCustomer(id string, dto dtos.PatchCustomerDTO) 
 			return nil, err
 		}
 	}
-	dtos.ApplyCustomerPatchDTO(dto, m)
+	requests.ApplyCustomerPatchDTO(dto, m)
 	updated, err := cs.repo.Update(m)
-	updated.UpdatedAt = time.Now().Format("2006-01-02 15:04:05")
 	if err != nil {
 		return nil, err
 	}
+	updated.UpdatedAt = getDateTime()
 	return updated, nil
 }
 
@@ -75,21 +75,18 @@ func (cs *CustomerService) GetCustomerByID(id string) (*domain.Customer, error) 
 }
 
 // DeleteCustomerByID method of structure
-func (cs *CustomerService) DeleteCustomerByID(id string) (*dtos.ReturnMsg, error) {
-	if id == "" {
-		return &dtos.ReturnMsg{Status: dtos.FAIL},
-			errors.New("error: invalid id")
-	}
-	sc, err := cs.repo.FindByID(id)
-	var now = time.Now().Format("2006-01-02 15:04:05")
+func (cs *CustomerService) DeleteCustomerByID(id string) string {
+	_, err := cs.repo.FindByID(id)
 	if err != nil {
-		return &dtos.ReturnMsg{Status: dtos.FAIL}, err
+		errResp := getReturnMessage(id, responses.FAIL, err.Error())
+		return errResp.String()
 	}
 	errD := cs.repo.Delete(id)
 	if errD != nil {
-		return &dtos.ReturnMsg{Status: dtos.FAIL}, errD
+		errResp := getReturnMessage(id, responses.FAIL, errD.Error())
+		return errResp.String()
 	}
 
-	return &dtos.ReturnMsg{Id: generateUUID(sc.Lastname), Status: dtos.Success,
-		Msg: dtos.SuccessMsg, CreatAt: now}, nil
+	successResp := getReturnMessage(id, responses.Success, responses.SuccessMsg)
+	return successResp.String()
 }

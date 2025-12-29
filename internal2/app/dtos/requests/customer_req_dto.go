@@ -1,4 +1,4 @@
-package dtos
+package requests
 
 import "github.com/trng-tr/golab6/internal2/domain"
 
